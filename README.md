@@ -9,22 +9,33 @@
 | `index.html` | 页面结构 + 全部文案（联系方式、产品、表单都在这里改） |
 | `styles.css` | 样式、配色、响应式 |
 | `script.js` | 移动端菜单、平滑滚动、表单备份 |
+| `public/` | 实际对外发布的静态资源目录（上面三个文件的副本，改完要同步） |
+| `wrangler.jsonc` | Cloudflare Workers 静态站点配置（指向 `./public`） |
+| `package.json` | wrangler 依赖与 deploy/preview 脚本 |
 | `README.md` | 本说明 |
 
-**构建设置（Cloudflare Pages）：** 无框架 / 无构建命令，输出目录 `/`（即仓库根目录）。
+> **改内容时注意**：`public/` 里是真正发布的副本。改完 `index.html`/`styles.css`/`script.js` 后，记得复制到 `public/` 再提交，否则线上不生效。（也可以直接改 `public/` 里的文件。）
 
-## 部署到 Cloudflare Pages（免费）
+**部署方式：Cloudflare Workers + Static Assets（新版 Cloudflare 已把 Pages 合并进 Workers）。**
 
-1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → 左侧 **Workers & Pages** → **Create** → **Pages** → **Connect to Git**。
+- 构建命令：**留空**
+- 部署命令：`npx wrangler deploy`
+- 预览命令：`npx wrangler preview`
+- 配置项在 `wrangler.jsonc`：`assets.directory = ./public`
+
+## 部署到 Cloudflare Workers（免费）
+
+1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Workers** → **Connect to Git**。
 2. 授权 GitHub，选择仓库 `tianyu-bamboo-site`。
 3. 构建设置：
-   - Production branch：`main`
+   - Project name：`tianyu-bamboo-site`（与 wrangler.jsonc 的 name 一致）
    - Build command：**留空**
-   - Build output directory：`/`（根）
-4. 点 **Save and Deploy**，约 1–2 分钟出预览地址，形如 `https://tianyu-bamboo-site.pages.dev`。
-5. （可选）绑定自己的域名：**Settings → Custom domains → Add custom domain**，按提示在域名商加一条 CNAME 记录，Cloudflare 免费签发 SSL。
+   - Deploy command：`npx wrangler deploy`
+   - Preview command：`npx wrangler preview`
+4. 点 **Deploy**，约 1–2 分钟出地址，形如 `https://tianyu-bamboo-site.<你的账户>.workers.dev`。
+5. （可选）绑定自己的域名：进入该 Worker → **Settings → Domains & Routes → Add custom domain**，按提示加一条 DNS 记录，Cloudflare 免费签发 SSL。
 
-之后每次更新仓库，Cloudflare 会自动重新部署。
+之后每次更新 `main` 分支，Cloudflare 会自动重新部署。
 
 ## 询盘表单说明
 
